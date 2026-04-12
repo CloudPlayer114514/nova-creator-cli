@@ -37,6 +37,14 @@ character_book:
       depth: 1
       role: 0
 
+    - comment: "[MVU]变量处理指令集"
+      content: 作品/风堇V2/变量处理指令集_beta.xyaml
+      enabled: true
+      position: at_depth
+      insertion_order: 2
+      depth: 1
+      role: 0
+
     - comment: "背景设定"
       content: 作品/风堇V2/背景设定.xyaml
       enabled: true

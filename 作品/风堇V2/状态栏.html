@@ -173,6 +173,14 @@
             color: var(--text-muted);
             background: rgba(111, 115, 144, 0.1);
         }
+        .error-tip {
+            color: #b83232;
+            background: #ffe9e9;
+            border: 1px solid #ffc9c9;
+            border-radius: 14px;
+            padding: 16px;
+            line-height: 1.6;
+        }
         @media (max-width: 400px) {
             body {
                 padding: 8px;
@@ -252,67 +260,67 @@
 </div>
 
 <script>
-    async function initDisplay() {
-        const characterData = window.getCharacterData ? window.getCharacterData() : null;
-        if (!characterData) return;
-
-        const characterKey = '风堇';
-
-        const affectionEl = document.getElementById('affection');
-        const affectionBarEl = document.getElementById('affection-bar');
-        const affectionChangeEl = document.getElementById('affection-change');
-        const moodEl = document.getElementById('mood');
-        const moodBarEl = document.getElementById('mood-bar');
-        const moodChangeEl = document.getElementById('mood-change');
-        const currentTimeEl = document.getElementById('current-time');
-        const weatherEl = document.getElementById('weather');
-        const currentLocationEl = document.getElementById('current-location');
-        const turnCountEl = document.getElementById('turn-count');
-        const thoughtsEl = document.getElementById('thoughts');
-        const outfitEl = document.getElementById('outfit');
-
-        const affection = SafeGetValue(characterData, `${characterKey}.好感度`, 10);
-        const mood = SafeGetValue(characterData, `${characterKey}.心情值`, 70);
-        const affectionChange = SafeGetValue(characterData, `${characterKey}.好感度变化`, { 数值: 0, 原因: '初始状态' });
-        const moodChange = SafeGetValue(characterData, `${characterKey}.心情值变化`, { 数值: 0, 原因: '初始状态' });
-        const thoughts = SafeGetValue(characterData, `${characterKey}.当前想法`, '...');
-        const outfit = SafeGetValue(characterData, `${characterKey}.当前着装`, '...');
-        const worldTime = SafeGetValue(characterData, '世界.当前时间', 'N/A');
-        const weather = SafeGetValue(characterData, '世界.天气', 'N/A');
-        const turnCount = SafeGetValue(characterData, '世界.当前轮数', 1);
-        const currentLocation = SafeGetValue(characterData, 'currentLocation', 'N/A');
-
-        updateProgressBar(affectionEl, affectionBarEl, affection, 0, 100, '');
-        updateProgressBar(moodEl, moodBarEl, mood, 0, 100, '');
-
-        updateChangeIndicator(affectionChangeEl, affectionChange.数值, affectionChange.原因);
-        updateChangeIndicator(moodChangeEl, moodChange.数值, moodChange.原因);
-
-        currentTimeEl.textContent = worldTime;
-        weatherEl.textContent = weather;
-        currentLocationEl.textContent = currentLocation;
-        turnCountEl.textContent = turnCount;
-        thoughtsEl.textContent = thoughts;
-        outfitEl.textContent = outfit;
-    }
-
-    function SafeGetValue(obj, path, defaultValue) {
-        const keys = path.split('.');
+    function SafeGetValue(obj, path, defaultValue = "N/A") {
+        let keys = Array.isArray(path) ? path : path.split('.');
         let current = obj;
-        for (const key of keys) {
-            if (current === null || current === undefined || typeof current !== 'object') {
+        for (let i = 0; i < keys.length; i++) {
+            if (current === undefined || current === null || typeof current !== 'object' || !current.hasOwnProperty(keys[i])) {
                 return defaultValue;
             }
-            current = current[key];
+            current = current[keys[i]];
         }
-        return current !== undefined && current !== null ? current : defaultValue;
+        if (current === undefined || current === null) {
+            return defaultValue;
+        }
+        if (Array.isArray(current)) {
+            if (current.length > 0) {
+                const actualValue = current[0];
+                if (typeof actualValue === 'boolean') {
+                    return actualValue;
+                }
+                return String(actualValue);
+            } else {
+                return defaultValue;
+            }
+        }
+        if (typeof current === 'boolean') {
+            return current;
+        }
+        if (typeof current === 'number') {
+            return current;
+        }
+        if (typeof current === 'string') {
+            return current;
+        }
+        return JSON.stringify(current);
     }
 
-    function updateProgressBar(valueEl, barEl, value, min, max, suffix) {
-        const clampedValue = Math.max(min, Math.min(max, value));
-        const percentage = ((clampedValue - min) / (max - min)) * 100;
-        valueEl.textContent = Math.round(clampedValue);
-        barEl.style.width = percentage + '%';
+    function updateProgressBar(barId, valueMainId, valueDescId, rawValue, min, max, color) {
+        const progressBar = document.getElementById(barId);
+        const valueMainDisplay = document.getElementById(valueMainId);
+        const valueDescDisplay = document.getElementById(valueDescId);
+        if (!progressBar || !valueMainDisplay) {
+            return;
+        }
+        let numericValue = parseFloat(rawValue);
+        if (isNaN(numericValue)) {
+            numericValue = parseFloat(String(rawValue).replace(/[^0-9.-]/g, ''));
+        }
+        if (!isNaN(numericValue)) {
+            valueMainDisplay.innerText = numericValue;
+        } else {
+            valueMainDisplay.innerText = rawValue;
+        }
+        if (valueDescDisplay) {
+            valueDescDisplay.innerText = '';
+        }
+        if (!isNaN(numericValue)) {
+            numericValue = Math.max(min, Math.min(max, numericValue));
+            const range = max - min;
+            const percentage = range === 0 ? (numericValue >= max ? 100 : 0) : ((numericValue - min) / range) * 100;
+            progressBar.style.width = `${Math.max(0, Math.min(100, percentage))}%`;
+            progressBar.style.backgroundColor = color ? color : '#667eea';
+        }
     }
 
     function updateChangeIndicator(element, changeValue, reason) {
@@ -330,19 +338,69 @@
         element.className = `change-indicator ${cssClass}`;
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initDisplay);
-    } else {
-        initDisplay();
+    async function initDisplay() {
+        try {
+            const messages = await getChatMessages(getCurrentMessageId());
+            if (!messages || messages.length === 0 || !messages[0].data) {
+                document.getElementById('status-card').innerHTML = "<div class='error-tip'>无法加载状态数据 (messages empty)</div>";
+                return;
+            }
+            const gameData = messages[0].data;
+            const characterData = gameData.stat_data;
+            if (!characterData) {
+                document.getElementById('status-card').innerHTML = "<div class='error-tip'>无法加载状态数据 (characterData missing)</div>";
+                return;
+            }
+
+            const characterKey = '风堇';
+
+            const affection = SafeGetValue(characterData, `${characterKey}.好感度`, 10);
+            const mood = SafeGetValue(characterData, `${characterKey}.心情值`, 70);
+            const affectionChange = SafeGetValue(characterData, `${characterKey}.好感度变化`, { 数值: 0, 原因: '初始状态' });
+            const moodChange = SafeGetValue(characterData, `${characterKey}.心情值变化`, { 数值: 0, 原因: '初始状态' });
+            const thoughts = SafeGetValue(characterData, `${characterKey}.当前想法`, '...');
+            const outfit = SafeGetValue(characterData, `${characterKey}.当前着装`, '...');
+            const worldTime = SafeGetValue(characterData, '世界.当前时间', 'N/A');
+            const weather = SafeGetValue(characterData, '世界.天气', 'N/A');
+            const turnCount = SafeGetValue(characterData, '世界.当前轮数', 1);
+            const currentLocation = SafeGetValue(characterData, 'currentLocation', 'N/A');
+
+            updateProgressBar('affection-bar', 'affection', 'affection-desc', affection, 0, 100, '#9b59b6');
+            updateProgressBar('mood-bar', 'mood', 'mood-desc', mood, 0, 100, '#3498db');
+
+            const affectionChangeEl = document.getElementById('affection-change');
+            const moodChangeEl = document.getElementById('mood-change');
+            if (affectionChangeEl && typeof affectionChange === 'object') {
+                updateChangeIndicator(affectionChangeEl, affectionChange.数值, affectionChange.原因);
+            }
+            if (moodChangeEl && typeof moodChange === 'object') {
+                updateChangeIndicator(moodChangeEl, moodChange.数值, moodChange.原因);
+            }
+
+            const currentTimeEl = document.getElementById('current-time');
+            if (currentTimeEl) currentTimeEl.innerText = worldTime;
+
+            const weatherEl = document.getElementById('weather');
+            if (weatherEl) weatherEl.innerText = weather;
+
+            const currentLocationEl = document.getElementById('current-location');
+            if (currentLocationEl) currentLocationEl.innerText = currentLocation;
+
+            const turnCountEl = document.getElementById('turn-count');
+            if (turnCountEl) turnCountEl.innerText = turnCount;
+
+            const thoughtsEl = document.getElementById('thoughts');
+            if (thoughtsEl) thoughtsEl.innerText = thoughts;
+
+            const outfitEl = document.getElementById('outfit');
+            if (outfitEl) outfitEl.innerText = outfit;
+
+        } catch (error) {
+            document.getElementById('status-card').innerHTML = `<div class='error-tip'>状态栏加载出错: ${error.message}</div>`;
+        }
     }
 
-    if (window.addEventListener) {
-        window.addEventListener('message', function(event) {
-            if (event.data && event.data.type === 'refresh') {
-                initDisplay();
-            }
-        });
-    }
+    document.addEventListener('DOMContentLoaded', initDisplay);
 </script>
 </body>
 </html>

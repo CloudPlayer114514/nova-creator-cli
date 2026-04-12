@@ -163,7 +163,7 @@ _不适用_
 - [x] 变量初始化条目（Beta版）
 - [x] 变量更新规则
 - [ ] 变量处理指令集（稳定版）
-- [ ] 变量处理指令集（Beta版）
+- [x] 变量处理指令集（Beta版）
 - [ ] 分阶段角色设定
 - [ ] 动态世界内容
 - [x] HTML状态栏
@@ -195,6 +195,7 @@ _不适用_
 - 心情值连续3轮<30时好感度-1
 - 变量初始化条目必须启用（enabled: true），否则变量无法初始化
 - 好感度/心情值变化时需记录变化原因和数值，供状态栏显示
+- 变量处理指令集是MVU系统的核心组件，必须启用才能让变量正确传递给状态栏
 
 **参考模板：** `MVU组件包/` 目录下的相关文件
 
@@ -262,7 +263,7 @@ character_book:
     # [InitVar]初始化条目
     - comment: "[InitVar]初始化"
       content: 作品/风堇V2/变量初始化_beta.xyaml
-      enabled: false
+      enabled: true
       position: before_char
       insertion_order: 100
       depth: 4
@@ -274,6 +275,15 @@ character_book:
       enabled: true
       position: at_depth
       insertion_order: 1
+      depth: 1
+      role: 0
+
+    # 变量处理指令集
+    - comment: "[MVU]变量处理指令集"
+      content: 作品/风堇V2/变量处理指令集_beta.xyaml
+      enabled: true
+      position: at_depth
+      insertion_order: 2
       depth: 1
       role: 0
 
@@ -330,6 +340,12 @@ node build-card.js 作品/风堇V2/config.yaml
 ## 版本记录
 
 **v1.0** - 2026-04-12 - 初始版本创建（基于前期讨论确定的角色设定）
+
+**v1.1** - 2026-04-12 - 修复状态栏显示问题
+- 新增变量处理指令集（Beta版），解决变量无法传递给状态栏的问题
+- 新增当前轮数、当前位置变量追踪
+- 新增好感度/心情值变化原因记录功能
+- 状态栏新增：当前位置、当前轮数、变化指示器显示
 
 ---
 
