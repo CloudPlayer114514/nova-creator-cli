@@ -154,6 +154,25 @@
             white-space: pre-wrap;
             word-break: break-word;
         }
+        .change-indicator {
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 6px;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+        .change-indicator.positive {
+            color: #27ae60;
+            background: rgba(39, 174, 96, 0.1);
+        }
+        .change-indicator.negative {
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+        }
+        .change-indicator.neutral {
+            color: var(--text-muted);
+            background: rgba(111, 115, 144, 0.1);
+        }
         @media (max-width: 400px) {
             body {
                 padding: 8px;
@@ -180,6 +199,7 @@
             <span class="metric-value pink">
                 <span id="affection">10</span>
                 <span class="metric-desc">/ 100</span>
+                <span id="affection-change" class="change-indicator"></span>
             </span>
         </div>
         <div class="progress-bar-container">
@@ -193,6 +213,7 @@
             <span class="metric-value blue">
                 <span id="mood">70</span>
                 <span class="metric-desc">/ 100</span>
+                <span id="mood-change" class="change-indicator"></span>
             </span>
         </div>
         <div class="progress-bar-container">
@@ -208,6 +229,14 @@
         <div class="info-card">
             <span class="info-label">天气</span>
             <span class="info-value" id="weather">N/A</span>
+        </div>
+        <div class="info-card">
+            <span class="info-label">当前位置</span>
+            <span class="info-value" id="current-location">N/A</span>
+        </div>
+        <div class="info-card">
+            <span class="info-label">当前轮数</span>
+            <span class="info-value" id="turn-count">1</span>
         </div>
     </div>
 
@@ -231,25 +260,38 @@
 
         const affectionEl = document.getElementById('affection');
         const affectionBarEl = document.getElementById('affection-bar');
+        const affectionChangeEl = document.getElementById('affection-change');
         const moodEl = document.getElementById('mood');
         const moodBarEl = document.getElementById('mood-bar');
+        const moodChangeEl = document.getElementById('mood-change');
         const currentTimeEl = document.getElementById('current-time');
         const weatherEl = document.getElementById('weather');
+        const currentLocationEl = document.getElementById('current-location');
+        const turnCountEl = document.getElementById('turn-count');
         const thoughtsEl = document.getElementById('thoughts');
         const outfitEl = document.getElementById('outfit');
 
         const affection = SafeGetValue(characterData, `${characterKey}.好感度`, 10);
         const mood = SafeGetValue(characterData, `${characterKey}.心情值`, 70);
+        const affectionChange = SafeGetValue(characterData, `${characterKey}.好感度变化`, { 数值: 0, 原因: '初始状态' });
+        const moodChange = SafeGetValue(characterData, `${characterKey}.心情值变化`, { 数值: 0, 原因: '初始状态' });
         const thoughts = SafeGetValue(characterData, `${characterKey}.当前想法`, '...');
         const outfit = SafeGetValue(characterData, `${characterKey}.当前着装`, '...');
         const worldTime = SafeGetValue(characterData, '世界.当前时间', 'N/A');
         const weather = SafeGetValue(characterData, '世界.天气', 'N/A');
+        const turnCount = SafeGetValue(characterData, '世界.当前轮数', 1);
+        const currentLocation = SafeGetValue(characterData, 'currentLocation', 'N/A');
 
         updateProgressBar(affectionEl, affectionBarEl, affection, 0, 100, '');
         updateProgressBar(moodEl, moodBarEl, mood, 0, 100, '');
 
+        updateChangeIndicator(affectionChangeEl, affectionChange.数值, affectionChange.原因);
+        updateChangeIndicator(moodChangeEl, moodChange.数值, moodChange.原因);
+
         currentTimeEl.textContent = worldTime;
         weatherEl.textContent = weather;
+        currentLocationEl.textContent = currentLocation;
+        turnCountEl.textContent = turnCount;
         thoughtsEl.textContent = thoughts;
         outfitEl.textContent = outfit;
     }
@@ -271,6 +313,21 @@
         const percentage = ((clampedValue - min) / (max - min)) * 100;
         valueEl.textContent = Math.round(clampedValue);
         barEl.style.width = percentage + '%';
+    }
+
+    function updateChangeIndicator(element, changeValue, reason) {
+        if (changeValue === undefined || changeValue === null || changeValue === 0) {
+            element.textContent = '';
+            element.className = 'change-indicator';
+            return;
+        }
+
+        const sign = changeValue > 0 ? '+' : '';
+        const displayValue = `${sign}${changeValue}`;
+        const cssClass = changeValue > 0 ? 'positive' : (changeValue < 0 ? 'negative' : 'neutral');
+
+        element.textContent = `${displayValue}（${reason || '未知'}）`;
+        element.className = `change-indicator ${cssClass}`;
     }
 
     if (document.readyState === 'loading') {
