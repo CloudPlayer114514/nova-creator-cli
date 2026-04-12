@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>风堇 状态</title>
+    <style>
+        :root {
+            --primary: #9b59b6;
+            --accent-pink: #e74c9b;
+            --accent-blue: #3498db;
+            --surface: #f5f0ff;
+            --surface-strong: #ffffff;
+            --border: rgba(155, 89, 182, 0.15);
+            --text-main: #2f3545;
+            --text-muted: #6f7390;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+            background: transparent;
+            color: var(--text-main);
+            padding: 12px;
+        }
+        .status-card {
+            max-width: 400px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #f5f0ff 0%, #e8f4fc 100%);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 24px rgba(155, 89, 182, 0.12);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .status-header {
+            text-align: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .status-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 0.05em;
+        }
+        .status-subtitle {
+            margin-top: 4px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .metric-card {
+            background: var(--surface-strong);
+            border-radius: 12px;
+            border: 1px solid rgba(155, 89, 182, 0.1);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .metric-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .metric-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .metric-value {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .metric-value.pink {
+            color: var(--primary);
+        }
+        .metric-value.blue {
+            color: var(--accent-blue);
+        }
+        .metric-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #e8e0f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-bar-value.pink {
+            height: 100%;
+            background: linear-gradient(90deg, #9b59b6, #e74c9b);
+            transition: width 0.4s ease;
+            border-radius: 999px;
+        }
+        .progress-bar-value.blue {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #5dade2);
+            transition: width 0.4s ease;
+            border-radius: 999px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .info-card {
+            background: var(--surface-strong);
+            border-radius: 10px;
+            border: 1px solid rgba(155, 89, 182, 0.1);
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+        .info-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            word-break: break-word;
+        }
+        .text-item {
+            background: var(--surface-strong);
+            border-radius: 10px;
+            border: 1px solid rgba(155, 89, 182, 0.1);
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .info-text {
+            color: var(--text-main);
+            line-height: 1.5;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        @media (max-width: 400px) {
+            body {
+                padding: 8px;
+            }
+            .status-card {
+                padding: 12px;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="status-card" id="status-card">
+    <header class="status-header">
+        <h1 class="status-title">💕 风堇</h1>
+        <p class="status-subtitle">昏光庭院的医师</p>
+    </header>
+
+    <div class="metric-card">
+        <div class="metric-header">
+            <span class="metric-label">💕 好感度</span>
+            <span class="metric-value pink">
+                <span id="affection">10</span>
+                <span class="metric-desc">/ 100</span>
+            </span>
+        </div>
+        <div class="progress-bar-container">
+            <div id="affection-bar" class="progress-bar-value pink" style="width: 10%;"></div>
+        </div>
+    </div>
+
+    <div class="metric-card">
+        <div class="metric-header">
+            <span class="metric-label">🌸 心情值</span>
+            <span class="metric-value blue">
+                <span id="mood">70</span>
+                <span class="metric-desc">/ 100</span>
+            </span>
+        </div>
+        <div class="progress-bar-container">
+            <div id="mood-bar" class="progress-bar-value blue" style="width: 70%;"></div>
+        </div>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-card">
+            <span class="info-label">当前时间</span>
+            <span class="info-value" id="current-time">N/A</span>
+        </div>
+        <div class="info-card">
+            <span class="info-label">天气</span>
+            <span class="info-value" id="weather">N/A</span>
+        </div>
+    </div>
+
+    <div class="text-item">
+        <span class="info-label">当前想法</span>
+        <p class="info-text" id="thoughts">N/A</p>
+    </div>
+
+    <div class="text-item">
+        <span class="info-label">当前着装</span>
+        <p class="info-text" id="outfit">N/A</p>
+    </div>
+</div>
+
+<script>
+    async function initDisplay() {
+        const characterData = window.getCharacterData ? window.getCharacterData() : null;
+        if (!characterData) return;
+
+        const characterKey = '风堇';
+
+        const affectionEl = document.getElementById('affection');
+        const affectionBarEl = document.getElementById('affection-bar');
+        const moodEl = document.getElementById('mood');
+        const moodBarEl = document.getElementById('mood-bar');
+        const currentTimeEl = document.getElementById('current-time');
+        const weatherEl = document.getElementById('weather');
+        const thoughtsEl = document.getElementById('thoughts');
+        const outfitEl = document.getElementById('outfit');
+
+        const affection = SafeGetValue(characterData, `${characterKey}.好感度`, 10);
+        const mood = SafeGetValue(characterData, `${characterKey}.心情值`, 70);
+        const thoughts = SafeGetValue(characterData, `${characterKey}.当前想法`, '...');
+        const outfit = SafeGetValue(characterData, `${characterKey}.当前着装`, '...');
+        const worldTime = SafeGetValue(characterData, '世界.当前时间', 'N/A');
+        const weather = SafeGetValue(characterData, '世界.天气', 'N/A');
+
+        updateProgressBar(affectionEl, affectionBarEl, affection, 0, 100, '');
+        updateProgressBar(moodEl, moodBarEl, mood, 0, 100, '');
+
+        currentTimeEl.textContent = worldTime;
+        weatherEl.textContent = weather;
+        thoughtsEl.textContent = thoughts;
+        outfitEl.textContent = outfit;
+    }
+
+    function SafeGetValue(obj, path, defaultValue) {
+        const keys = path.split('.');
+        let current = obj;
+        for (const key of keys) {
+            if (current === null || current === undefined || typeof current !== 'object') {
+                return defaultValue;
+            }
+            current = current[key];
+        }
+        return current !== undefined && current !== null ? current : defaultValue;
+    }
+
+    function updateProgressBar(valueEl, barEl, value, min, max, suffix) {
+        const clampedValue = Math.max(min, Math.min(max, value));
+        const percentage = ((clampedValue - min) / (max - min)) * 100;
+        valueEl.textContent = Math.round(clampedValue);
+        barEl.style.width = percentage + '%';
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initDisplay);
+    } else {
+        initDisplay();
+    }
+
+    if (window.addEventListener) {
+        window.addEventListener('message', function(event) {
+            if (event.data && event.data.type === 'refresh') {
+                initDisplay();
+            }
+        });
+    }
+</script>
+</body>
+</html>

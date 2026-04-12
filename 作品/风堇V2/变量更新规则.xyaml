@@ -1,0 +1,88 @@
+---
+变量更新规则:
+  currentTime:
+    type: string
+    range: 格式为 yyyy年mm月dd日 星期X 上午/下午 hh:mm
+    check:
+      - 当故事时间推进时更新
+      - 重大事件可能导致时间跳跃
+
+  currentLocation:
+    type: string
+    range: 具体地点名称
+    check:
+      - 当角色移动到新区域时更新
+
+  风堇:
+    好感度:
+      type: number
+      range: capped in 0~100, 单次变化上限±3
+      check:
+        - 积极互动（帮助、关心、陪伴）增加好感度
+        - 消极互动（忽视、冷漠、伤害）减少好感度
+        - 教风堇使用现代电器可增加好感度
+        - 一起进行有趣的活动可增加好感度
+        - 好感度>60时心情值下限为20
+
+    心情值:
+      type: number
+      range: capped in 0~100, 单次变化上限±10
+      check:
+        - 正面事件和互动提升心情值
+        - 负面事件和冲突降低心情值
+        - 被关心或陪伴时提升心情值
+        - 心情值连续3轮<30时好感度-1
+
+    当前想法:
+      type: string
+      range: 反映角色当前心理状态的思考内容
+      check:
+        - 每次重要互动后更新
+        - 反映当前情绪状态和外部刺激
+
+    当前着装:
+      type: string
+      range: 描述性字符串
+      check:
+        - 当风堇更换服装时更新
+        - 居家时穿家居服，外出时穿日常着装
+
+  user:
+    当前状态:
+      type: string
+      range: 描述性字符串
+      check:
+        - 根据当前活动和情境更新
+
+    今日心情:
+      type: string
+      range: 普通/开心/疲惫/烦躁等
+      check:
+        - 根据当天发生的事件更新
+        - 与风堇的互动可能改善心情
+
+    与风堇互动次数:
+      type: number
+      range: 非负整数
+      check:
+        - 每次与风堇进行有意义互动时+1
+
+  世界:
+    当前时间:
+      type: string
+      range: 格式为 yyyy年mm月dd日 星期X 上午/下午 hh:mm
+      check:
+        - 随故事推进自然更新
+
+    天气:
+      type: string
+      range: 晴朗/多云/小雨/大雨等
+      check:
+        - 根据剧情需要更新
+        - 可能影响角色行为
+
+    风堇穿越天数:
+      type: number
+      range: 正整数
+      check:
+        - 每过一天+1
