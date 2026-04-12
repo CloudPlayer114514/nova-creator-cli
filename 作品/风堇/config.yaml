@@ -1,0 +1,51 @@
+name: 风堇
+creator: ""
+character_version: "1.0"
+
+fields:
+  description: 角色设定_风堇.xyaml
+  personality: ""
+  scenario: ""
+  first_mes: 开场白.md
+  mes_example: ""
+  creator_notes: ""
+  system_prompt: ""
+  post_history_instructions: ""
+
+extensions:
+  talkativeness: "0.5"
+  fav: false
+  world: 风堇
+  status_bar: 状态栏.html
+
+character_book:
+  name: 风堇
+  entries:
+    - comment: "[InitVar]初始化"
+      content: 变量初始化.xyaml
+      enabled: false
+      position: before_char
+      insertion_order: 100
+      depth: 4
+      role: 0
+    - comment: "变量更新规则"
+      content: 变量更新规则.xyaml
+      enabled: true
+      position: at_depth
+      insertion_order: 1
+      depth: 1
+      role: 0
+    - comment: "背景设定"
+      content: 背景设定.xyaml
+      enabled: true
+      position: before_char
+      insertion_order: 1
+      depth: 4
+      role: 0
+    - comment: "玩家角色_{{user}}"
+      content: 玩家角色_{{user}}.xyaml
+      enabled: true
+      position: before_char
+      insertion_order: 2
+      depth: 4
+      role: 0

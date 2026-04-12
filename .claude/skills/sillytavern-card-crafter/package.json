@@ -1,0 +1,7 @@
+{
+  "name": "sillytavern-card-crafter",
+  "version": "1.0.0",
+  "description": "SillyTavern character card builder - no external dependencies",
+  "type": "module",
+  "main": "index.js"
+}

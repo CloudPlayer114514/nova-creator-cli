@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "mao-zedong-perspective": {
+      "source": "leezythu/maoxuan-skill",
+      "sourceType": "github",
+      "computedHash": "98f7e7e7c23efe1f676fb753ccbefeeb774f610dc0ed01b0a750c64c64005165"
+    }
+  }
+}
